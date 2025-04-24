@@ -1,3 +1,4 @@
+```mermaid
 graph TD
     A[Start] --> B{Is the candidate selected?}
     B -- Yes --> C[Create Employee Record]
