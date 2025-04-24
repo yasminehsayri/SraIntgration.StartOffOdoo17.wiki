@@ -1,61 +1,51 @@
-```mermaid
+# Sequence Diagram for Manage invoice 
+
+ mermaid
 sequenceDiagram
     participant E as Employee
     participant F as Frontend
-    participant ON as OnboardingModule
-    participant OFF as OffboardingModule
+    participant SM as SalesModule
     participant DB as Database
-    participant EQ as EquipmentManager
-    participant ACC as AccessControl
+    participant RS as ReportingService
+    participant DN as DeliveryNote
 
-    %% Onboarding Process
-    E->>F: Start Onboarding (Employee Info)
-    F->>ON: Create Employee Record (Employee Info)
-    ON->>DB: Store Employee Data
-    DB-->>ON: Employee Record Created
-    ON-->>F: Onboarding Completed
-    F-->>E: Show Onboarding Confirmation
+    E->>F: Select Invoice to Manage (InvoiceId)
+    F->>SM: Load Invoice (InvoiceId)
+    SM->>DB: Retrieve SalesInvoice (InvoiceId)
+    DB-->>SM: Return SalesInvoice Data
+    SM-->>F: Display Invoice Details
+    F-->>E: Show Invoice
 
-    E->>F: Assign Job Role
-    F->>ON: Assign Job Role to Employee
-    ON->>DB: Update Employee Record with Role
-    DB-->>ON: Role Assigned
-    ON-->>F: Role Assignment Successful
-    F-->>E: Job Role Assigned
+    E->>F: Attach Delivery Note to Invoice
+    F->>SM: AttachDeliveryNote(InvoiceId, DeliveryNoteId)
+    SM->>DB: Update SalesInvoice with DeliveryNoteId
+    SM->>DN: Update DeliveryNote with InvoiceId
+    DB-->>SM: Confirm Update
+    DN-->>SM: Confirm Update
+    SM-->>F: Success Message
+    F-->>E: Delivery Note Attached
 
-    E->>F: Attach Equipment and Access
-    F->>EQ: Assign Equipment to Employee
-    EQ->>DB: Update Employee Equipment Record
-    EQ-->>F: Equipment Assigned
-    F->>ACC: Assign Access Permissions
-    ACC->>DB: Update Employee Access Record
-    ACC-->>F: Access Assigned
-    F-->>E: Equipment and Access Granted
+    E->>F: Attach Invoice to Delivery Note
+    F->>SM: AttachInvoiceToDelivery(DeliveryNoteId, InvoiceId)
+    SM->>DN: Update DeliveryNote with InvoiceId
+    SM->>DB: Update SalesInvoice with DeliveryNoteId
+    DN-->>SM: Confirm Update
+    DB-->>SM: Confirm Update
+    SM-->>F: Success Message
+    F-->>E: Invoice Attached
 
-    E->>F: Employee Starts Work
-    F-->>E: Onboarding Complete, Start Work
+    E->>F: Print Current Invoice
+    F->>SM: GenerateInvoicePrint(InvoiceId)
+    SM->>DB: Fetch Invoice + Lines (InvoiceId)
+    DB-->>SM: Return Invoice Data
+    SM-->>F: Rendered Invoice PDF/Data
+    F-->>E: Display/Print Invoice
 
-    %% Offboarding Process
-    E->>F: Employee Leaving (Start Offboarding)
-    F->>OFF: Initiate Offboarding (Employee Info)
-    OFF->>DB: Mark Employee as Leaving
-    DB-->>OFF: Employee Marked as Leaving
-    OFF-->>F: Offboarding Process Started
-    F-->>E: Offboarding Started
-
-    E->>F: Revoke Equipment and Access
-    F->>EQ: Revoke Equipment from Employee
-    EQ->>DB: Update Employee Equipment Record
-    EQ-->>F: Equipment Revoked
-    F->>ACC: Revoke Access Permissions
-    ACC->>DB: Update Employee Access Record
-    ACC-->>F: Access Revoked
-    F-->>E: Equipment and Access Revoked
-
-    E->>F: Employee Offboarding Completed
-    F->>OFF: Complete Offboarding Process
-    OFF->>DB: Finalize Offboarding
-    DB-->>OFF: Offboarding Finalized
-    OFF-->>F: Offboarding Complete
-    F-->>E: Offboarding Complete
-```
+    E->>F: Print RS from Current Invoices
+    F->>SM: RequestReportFromInvoices([InvoiceIds])
+    SM->>RS: GenerateReport([InvoiceIds])
+    RS->>DB: Fetch Invoice Data for Report
+    DB-->>RS: Return Aggregated Data
+    RS-->>SM: Rendered Report (e.g., PDF/Data)
+    SM-->>F: Report Output
+    F-->>E: Display/Print Report
