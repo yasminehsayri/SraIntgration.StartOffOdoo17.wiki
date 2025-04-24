@@ -1,51 +1,46 @@
-# Sequence Diagram for Manage invoice 
-
- mermaid
 sequenceDiagram
-    participant E as Employee
-    participant F as Frontend
-    participant SM as SalesModule
+    participant HR as HR User
+    participant API as API Endpoints
     participant DB as Database
-    participant RS as ReportingService
-    participant DN as DeliveryNote
 
-    E->>F: Select Invoice to Manage (InvoiceId)
-    F->>SM: Load Invoice (InvoiceId)
-    SM->>DB: Retrieve SalesInvoice (InvoiceId)
-    DB-->>SM: Return SalesInvoice Data
-    SM-->>F: Display Invoice Details
-    F-->>E: Show Invoice
+    %% Onboarding - Create Employee
+    HR->>API: POST /api/employees {name, job_id, department, start_date}
+    API->>DB: Create Employee Record
+    DB-->>API: Employee ID
+    API-->>HR: 201 Created {employee_id, name, job_id, department, start_date}
 
-    E->>F: Attach Delivery Note to Invoice
-    F->>SM: AttachDeliveryNote(InvoiceId, DeliveryNoteId)
-    SM->>DB: Update SalesInvoice with DeliveryNoteId
-    SM->>DN: Update DeliveryNote with InvoiceId
-    DB-->>SM: Confirm Update
-    DN-->>SM: Confirm Update
-    SM-->>F: Success Message
-    F-->>E: Delivery Note Attached
+    %% Onboarding - Assign Equipment
+    HR->>API: POST /api/equipment/assign {employee_id, equipment_ids}
+    API->>DB: Assign Equipment to Employee
+    DB-->>API: Assignment Confirmation
+    API-->>HR: 200 OK {employee_id, equipment_ids}
 
-    E->>F: Attach Invoice to Delivery Note
-    F->>SM: AttachInvoiceToDelivery(DeliveryNoteId, InvoiceId)
-    SM->>DN: Update DeliveryNote with InvoiceId
-    SM->>DB: Update SalesInvoice with DeliveryNoteId
-    DN-->>SM: Confirm Update
-    DB-->>SM: Confirm Update
-    SM-->>F: Success Message
-    F-->>E: Invoice Attached
+    %% Onboarding - Grant Access
+    HR->>API: POST /api/access/grant {employee_id, access_rights}
+    API->>DB: Grant Access Rights
+    DB-->>API: Access Granted
+    API-->>HR: 200 OK {employee_id, access_rights}
 
-    E->>F: Print Current Invoice
-    F->>SM: GenerateInvoicePrint(InvoiceId)
-    SM->>DB: Fetch Invoice + Lines (InvoiceId)
-    DB-->>SM: Return Invoice Data
-    SM-->>F: Rendered Invoice PDF/Data
-    F-->>E: Display/Print Invoice
+    %% Offboarding - Start Process
+    HR->>API: POST /api/offboarding/start {employee_id}
+    API->>DB: Mark Employee as Leaving
+    DB-->>API: Offboarding Initiated
+    API-->>HR: 200 OK {employee_id, status: "leaving"}
 
-    E->>F: Print RS from Current Invoices
-    F->>SM: RequestReportFromInvoices([InvoiceIds])
-    SM->>RS: GenerateReport([InvoiceIds])
-    RS->>DB: Fetch Invoice Data for Report
-    DB-->>RS: Return Aggregated Data
-    RS-->>SM: Rendered Report (e.g., PDF/Data)
-    SM-->>F: Report Output
-    F-->>E: Display/Print Report
+    %% Offboarding - Revoke Access
+    HR->>API: POST /api/access/revoke {employee_id}
+    API->>DB: Revoke All Access
+    DB-->>API: Access Revoked
+    API-->>HR: 200 OK {employee_id, access_revoked: true}
+
+    %% Offboarding - Return Equipment
+    HR->>API: POST /api/equipment/return {employee_id}
+    API->>DB: Unassign Equipment
+    DB-->>API: Equipment Returned
+    API-->>HR: 200 OK {employee_id, equipment_returned: true}
+
+    %% Offboarding - Finalize
+    HR->>API: POST /api/offboarding/complete {employee_id}
+    API->>DB: Update Employee Status to Offboarded
+    DB-->>API: Offboarding Complete
+    API-->>HR: 200 OK {employee_id, status: "offboarded"}
