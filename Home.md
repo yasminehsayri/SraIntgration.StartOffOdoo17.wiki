@@ -1,29 +1,61 @@
 ```mermaid
-graph TD
-    A[Start] --> B{Is the candidate selected?}
-    B -- Yes --> C[Create Employee Record]
-    B -- No --> D[End Process]
-    C --> E[Assign Job Role]
-    E --> F[Assign Equipment and Access]
-    F --> G[Onboarding Completion]
-    G --> H[Employee Starts Work]
-    
-    H --> I{Is employee leaving?}
-    I -- Yes --> J[Offboarding Initiated]
-    J --> K[Revoke Equipment and Access]
-    K --> L[End Process]
-    I -- No --> M[Continue Employment]
-    
-    style A fill:#4C9BFC,stroke:#1A73E8,stroke-width:2px
-    style B fill:#FFD700,stroke:#FFA500,stroke-width:2px
-    style C fill:#A5D6A7,stroke:#388E3C,stroke-width:2px
-    style D fill:#E57373,stroke:#D32F2F,stroke-width:2px
-    style E fill:#FFEB3B,stroke:#FBC02D,stroke-width:2px
-    style F fill:#FF7043,stroke:#E64A19,stroke-width:2px
-    style G fill:#81C784,stroke:#388E3C,stroke-width:2px
-    style H fill:#64B5F6,stroke:#1E88E5,stroke-width:2px
-    style I fill:#FFEB3B,stroke:#FBC02D,stroke-width:2px
-    style J fill:#FF7043,stroke:#E64A19,stroke-width:2px
-    style K fill:#E57373,stroke:#D32F2F,stroke-width:2px
-    style L fill:#FFEB3B,stroke:#FBC02D,stroke-width:2px
-    style M fill:#81C784,stroke:#388E3C,stroke-width:2px
+sequenceDiagram
+    participant E as Employee
+    participant F as Frontend
+    participant ON as OnboardingModule
+    participant OFF as OffboardingModule
+    participant DB as Database
+    participant EQ as EquipmentManager
+    participant ACC as AccessControl
+
+    %% Onboarding Process
+    E->>F: Start Onboarding (Employee Info)
+    F->>ON: Create Employee Record (Employee Info)
+    ON->>DB: Store Employee Data
+    DB-->>ON: Employee Record Created
+    ON-->>F: Onboarding Completed
+    F-->>E: Show Onboarding Confirmation
+
+    E->>F: Assign Job Role
+    F->>ON: Assign Job Role to Employee
+    ON->>DB: Update Employee Record with Role
+    DB-->>ON: Role Assigned
+    ON-->>F: Role Assignment Successful
+    F-->>E: Job Role Assigned
+
+    E->>F: Attach Equipment and Access
+    F->>EQ: Assign Equipment to Employee
+    EQ->>DB: Update Employee Equipment Record
+    EQ-->>F: Equipment Assigned
+    F->>ACC: Assign Access Permissions
+    ACC->>DB: Update Employee Access Record
+    ACC-->>F: Access Assigned
+    F-->>E: Equipment and Access Granted
+
+    E->>F: Employee Starts Work
+    F-->>E: Onboarding Complete, Start Work
+
+    %% Offboarding Process
+    E->>F: Employee Leaving (Start Offboarding)
+    F->>OFF: Initiate Offboarding (Employee Info)
+    OFF->>DB: Mark Employee as Leaving
+    DB-->>OFF: Employee Marked as Leaving
+    OFF-->>F: Offboarding Process Started
+    F-->>E: Offboarding Started
+
+    E->>F: Revoke Equipment and Access
+    F->>EQ: Revoke Equipment from Employee
+    EQ->>DB: Update Employee Equipment Record
+    EQ-->>F: Equipment Revoked
+    F->>ACC: Revoke Access Permissions
+    ACC->>DB: Update Employee Access Record
+    ACC-->>F: Access Revoked
+    F-->>E: Equipment and Access Revoked
+
+    E->>F: Employee Offboarding Completed
+    F->>OFF: Complete Offboarding Process
+    OFF->>DB: Finalize Offboarding
+    DB-->>OFF: Offboarding Finalized
+    OFF-->>F: Offboarding Complete
+    F-->>E: Offboarding Complete
+```
